@@ -86,3 +86,11 @@ The Linux build was verified on Ubuntu 26.04 (tests, package, install, volume) b
 2. Archive `NothingEarPC-<version>-linux-x86_64.tar.gz`: extract, run `./install.sh` (per user, no root), then start "Nothing Ear PC" from the menu, or run `nothing-ear-pc`. Uninstall with `./uninstall.sh`.
 3. Requirements: BlueZ (`bluetoothctl`), `pactl` (`pulseaudio-utils`, PulseAudio or PipeWire) for the Volume screen, `xprop` (`x11-utils`) for per-program automation (X11 only, nothing on pure Wayland), a notification area (AppIndicator extension on GNOME).
 4. Differences: no global keyboard shortcut; settings in `~/.config/NothingEarPC`; the command line is `nothing-ear`.
+
+## macOS (experimental)
+
+The macOS build is built and tested by continuous integration on real Macs (Apple Silicon and Intel), including a smoke test of the real Bluetooth API, but has **never been tried with real earbuds**.
+
+1. Pair the earbuds (System Settings > Bluetooth), take them out of the case, close Nothing X.
+2. Disk image `NothingEarPC-<version>-macos-<arm64|x86_64>.dmg`: drag `NothingEarPC.app` to Applications. First launch: right-click > Open (the app is not notarized by Apple), then allow Bluetooth access.
+3. Differences: volume acts on the default audio output (no device choice); no global keyboard shortcut; settings in `~/Library/Application Support/NothingEarPC`; command line: `NothingEarPC.app/Contents/MacOS/nothing-ear`.
