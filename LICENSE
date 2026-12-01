@@ -1,0 +1,65 @@
+NOTHING EAR PC
+END USER LICENSE AGREEMENT (EULA)
+Copyright (c) 2026 Patrick JAILLET. All rights reserved.
+
+Proprietary software, distributed FREE OF CHARGE. The source code is not distributed.
+
+Please read this agreement carefully. By installing, copying or using Nothing Ear PC (the "Software"), you accept its
+terms. If you do not accept them, do not install or use the Software.
+
+1. LICENSE
+Patrick JAILLET (the "Licensor") grants you a personal, non-exclusive, non-transferable, revocable, FREE license to
+install and use the Software, without time limit, on computers that you own or are responsible for, for your personal or
+internal use. No fee is due.
+
+2. RESTRICTIONS
+Without the Licensor's prior written permission, you may not: (a) sell, rent, lend, sublicense or redistribute the
+Software, alone or as part of another product; (b) modify the Software or create derivative works; (c) decompile,
+disassemble or attempt to extract the source code of the Software, except to the extent that the law allows it despite
+this restriction; (d) remove or alter copyright, trademark or provenance notices; (e) use the Software to harm a third
+party, a device or to break the law.
+Third-party components: the bundled free libraries (notably Qt for Python under LGPL v3) remain governed by their own
+licenses, which prevail for those components. In particular, you may replace the Qt libraries with a compatible version
+and reverse engineer strictly as needed to debug that modification (see THIRD_PARTY_NOTICES.md and the "licenses"
+folder).
+
+3. INTELLECTUAL PROPERTY
+The Software (code, interface, textures, icons and documentation created for it) is owned by the Licensor; it is
+licensed, not sold. "Nothing", "Nothing Ear (2)" and Nothing's visuals (photos of the earbuds and case, logo,
+silhouettes) are trademarks and property of Nothing Technology Limited (https://nothing.tech). This agreement grants you
+no rights in them. The Software is an independent project: it is not affiliated with, endorsed or sponsored by Nothing.
+
+4. PERSONAL DATA
+The Software collects no data, sends nothing over the Internet and has no telemetry. Settings, log and the local API
+token stay on your computer (folder %APPDATA%\NothingEarPC, or the "data" folder in the portable version). The local API
+is off by default and only listens on your own computer.
+
+5. USE AT YOUR OWN RISK
+The Software talks to the earbuds using a protocol not documented by the manufacturer, inferred from observation. It is
+validated only on a Nothing Ear (2) and may not work with another device or firmware version. Using it may change your
+earbuds' settings. You use it at your sole responsibility.
+
+6. NO WARRANTY
+To the fullest extent permitted by law, the Software is provided "AS IS" and "AS AVAILABLE", without warranty of any
+kind, express or implied, including merchantability, fitness for a particular purpose, compatibility, or freedom from
+errors or interruptions.
+
+7. LIMITATION OF LIABILITY
+To the fullest extent permitted by law, the Licensor is not liable for any direct or indirect damage arising from
+installing or using the Software or from the inability to use it (data loss, malfunction or damage to the earbuds or
+computer, loss of use, etc.), even if advised of the possibility. Nothing in this agreement excludes liability that
+cannot lawfully be excluded, nor consumers' mandatory rights.
+
+8. TERM AND TERMINATION
+This agreement lasts as long as you comply with its terms. If you breach it, the license ends automatically; you must
+then uninstall the Software and destroy all copies. You may end it at any time by uninstalling the Software. Sections 2,
+3, 6, 7 and 9 survive termination.
+
+9. GOVERNING LAW
+This agreement is governed by French law. Subject to mandatory rules protecting consumers, the French courts have
+jurisdiction.
+
+10. MISCELLANEOUS
+If a provision is invalid, the others remain in force. This agreement is the entire agreement between you and the
+Licensor regarding the Software. A French version of this agreement is provided with the installer. In case of discrepancy between the
+French and English versions, the French version prevails.
