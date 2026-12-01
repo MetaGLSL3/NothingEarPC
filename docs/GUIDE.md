@@ -77,3 +77,12 @@ Shortcuts: Ctrl+1 to Ctrl+9 then Ctrl+0 open the screens (F1: About), **Ctrl+Alt
 **Uninstall.** Installer: Settings → Apps → "Nothing Ear PC (unofficial)". Portable: delete the folder. Settings are kept in `%APPDATA%\NothingEarPC` until you delete them.
 
 **License.** Free software under a proprietary license: agreement (EULA) in the `LICENSE` file, to be accepted at installation; third-party components: `THIRD_PARTY_NOTICES.md` and the `licenses` folder. Qt for Python is used under LGPL v3: the Qt DLLs are in `_internal\PySide6` and can be replaced.
+
+## Linux (experimental)
+
+The Linux build was verified on Ubuntu 26.04 (tests, package, install, volume) but **not with real earbuds**: the protocol is the same as on Windows, but real Linux Bluetooth and the tray have not been tried.
+
+1. Pair the earbuds with the system (`bluetoothctl pair <address>`, then `connect <address>`), take them out of the case, close Nothing X.
+2. Archive `NothingEarPC-<version>-linux-x86_64.tar.gz`: extract, run `./install.sh` (per user, no root), then start "Nothing Ear PC" from the menu, or run `nothing-ear-pc`. Uninstall with `./uninstall.sh`.
+3. Requirements: BlueZ (`bluetoothctl`), `pactl` (`pulseaudio-utils`, PulseAudio or PipeWire) for the Volume screen, `xprop` (`x11-utils`) for per-program automation (X11 only, nothing on pure Wayland), a notification area (AppIndicator extension on GNOME).
+4. Differences: no global keyboard shortcut; settings in `~/.config/NothingEarPC`; the command line is `nothing-ear`.
