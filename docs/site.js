@@ -194,6 +194,23 @@ fetch("https://api.github.com/repos/MetaGLSL3/NothingEarPC/releases/latest", { h
   })
   .catch(() => { /* offline or rate-limited: the cards keep pointing to the releases page */ });
 
+/* ---------------------------------------------------------------- noise modes (selector + shared state) */
+const MODES = {
+  "anc-high": { a: 0.97, tint: 0, text: "Noise cancellation, high: almost every sound is cancelled before it reaches you." },
+  "anc-mid": { a: 0.72, tint: 0, text: "Noise cancellation, medium: most of the outside noise is cancelled." },
+  "anc-low": { a: 0.42, tint: 0, text: "Noise cancellation, low: a light reduction of the outside noise." },
+  adaptive: { a: -1, tint: 0, text: "Adaptive: the cancellation follows the noise around you." },
+  transparency: { a: 0, tint: 1, text: "Transparency: the world comes through, as if you wore nothing." },
+  off: { a: 0, tint: 0, text: "Off: no processing, every sound goes straight through." },
+};
+let mode = MODES["anc-high"];
+const modeChips = $$("#modes .chip");
+modeChips.forEach((b) => b.addEventListener("click", () => {
+  modeChips.forEach((x) => { x.classList.toggle("is-on", x === b); x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+  mode = MODES[b.dataset.mode];
+  $("#modes-caption").textContent = mode.text;
+}));
+
 /* ---------------------------------------------------------------- 3D hero (three.js) */
 const hero = $("#hero"), canvas = $("#gl");
 let glReady = Promise.resolve();
@@ -230,39 +247,63 @@ function initGL(THREE) {
   const blue = new THREE.PointLight(0x1a2ffb, 70, 40); blue.position.set(-9, -3, 5); scene.add(blue);
   const green = new THREE.PointLight(0xc1ff00, 45, 40); green.position.set(9, -6, 4); scene.add(green);
 
-  // swarm of capsules
+  // "noise": capsules fly toward the earbuds; the selected mode decides what happens at the edge of the zone
   const small = innerWidth < 800;
-  const N = reduce ? 60 : small ? 42 : 90;
+  const N = reduce ? 50 : small ? 38 : 76;
   const palette = [0x1a2ffb, 0xc1ff00, 0xff4c41, 0x8832f7, 0xffffff, 0x0a0b10, 0x1a2ffb, 0xffffff].map((c) => new THREE.Color(c));
-  const geo = new THREE.CapsuleGeometry(0.26, 0.78, 8, 20);
+  const greenTint = new THREE.Color(0x7dff9a), tmpCol = new THREE.Color();
+  const geo = new THREE.CapsuleGeometry(0.22, 0.62, 8, 20);
   const mat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.2, metalness: 0.0, clearcoat: 1, clearcoatRoughness: 0.12, envMapIntensity: 1.1 });
   const mesh = new THREE.InstancedMesh(geo, mat, N);
+  mesh.frustumCulled = false;
   scene.add(mesh);
   const rnd = (a, b) => a + Math.random() * (b - a);
-  const P = [];
-  for (let i = 0; i < N; i++) {
-    mesh.setColorAt(i, palette[i % palette.length]);
-    const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random());
-    P.push({
-      hx: Math.cos(a) * r * 11, hy: Math.sin(a) * r * 5.6, hz: rnd(-4, 3),
-      x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0,
-      rx: rnd(0, 6.28), ry: rnd(0, 6.28), rz: rnd(0, 6.28), wx: rnd(-1, 1), wy: rnd(-1, 1), wz: rnd(-1, 1),
-      s: rnd(0.55, 1.35), ph: rnd(0, 6.28),
-    });
-    P[i].x = P[i].hx; P[i].y = P[i].hy; P[i].z = P[i].hz;
+  const target = new THREE.Vector3(5, 0.55, 0);   // the earbuds (updated by layout())
+  let zone = 3.1;                                  // radius where the mode acts
+  const wideNow = () => camera.aspect > 1.1;
+  function spawn(p, first) {
+    const wide = wideNow();
+    let th;
+    do { th = rnd(-Math.PI, Math.PI); } while (wide && Math.cos(th) < -0.3 && Math.random() < 0.9);  // the title lives on the left
+    const rx = wide ? 12.5 : 6.5, ry = wide ? 7 : 9;
+    const f = first ? Math.random() : 1;                       // first wave: spread along the path
+    p.x = target.x + Math.cos(th) * rx * f + 0.001; p.y = target.y + Math.sin(th) * ry * f; p.z = rnd(-2.5, 2);
+    const ax = target.x + rnd(-1, 1) * zone * 0.85, ay = target.y + rnd(-1, 1) * zone * 0.85;
+    const dx = ax - p.x, dy = ay - p.y, d = Math.hypot(dx, dy) || 1, sp = rnd(1.5, 3.0);
+    p.vx = (dx / d) * sp; p.vy = (dy / d) * sp; p.vz = rnd(-0.1, 0.1);
+    p.rx = rnd(0, 6.28); p.ry = rnd(0, 6.28); p.rz = rnd(0, 6.28); p.wx = rnd(-1.2, 1.2); p.wy = rnd(-1.2, 1.2); p.wz = rnd(-1.2, 1.2);
+    p.s = rnd(0.6, 1.25); p.state = 0; p.t = 0;
+    p.rolled = Math.hypot(p.x - target.x, p.y - target.y) < zone;   // already inside: leave it alone
+    p.tint = 0;
   }
-  mesh.instanceColor.needsUpdate = true;
+  const P = [];
+  for (let i = 0; i < N; i++) { const p = { c: palette[i % palette.length] }; P.push(p); mesh.setColorAt(i, p.c); }
+
+  // "anti-noise" pulses where a sound is cancelled, and a thin shield showing where the mode acts
+  const pulses = [];
+  for (let i = 0; i < 14; i++) {
+    const m = new THREE.Mesh(new THREE.RingGeometry(0.9, 1, 40), new THREE.MeshBasicMaterial({ color: 0xc1ff00, transparent: true, opacity: 0, depthWrite: false }));
+    m.visible = false; scene.add(m); pulses.push({ m, age: 1 });
+  }
+  let pulseIdx = 0;
+  function pulse(x, y, z) { const q = pulses[pulseIdx++ % pulses.length]; q.age = 0; q.m.position.set(x, y, z); q.m.visible = true; }
+  const shield = new THREE.Mesh(new THREE.RingGeometry(0.985, 1, 128), new THREE.MeshBasicMaterial({ color: 0x1a2ffb, transparent: true, opacity: 0.2, depthWrite: false }));
+  scene.add(shield);
 
   // the hero piece: the real earbuds (transparent photos on two planes, tilting toward the pointer)
   const loader = new THREE.TextureLoader();
   const budTex = (url) => new Promise((res) => loader.load(url, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; res(t); }, undefined, () => res(null)));
   const buds = [];  // { g: group, base: {x,y,z,rz}, phase }
   const budGroup = new THREE.Group(); scene.add(budGroup);
-  const glowc = document.createElement("canvas"); glowc.width = glowc.height = 256;
-  { const c = glowc.getContext("2d"), gr = c.createRadialGradient(128, 128, 0, 128, 128, 128);
-    gr.addColorStop(0, "rgba(26,47,251,.55)"); gr.addColorStop(0.5, "rgba(136,50,247,.22)"); gr.addColorStop(1, "rgba(136,50,247,0)");
-    c.fillStyle = gr; c.fillRect(0, 0, 256, 256); }
-  const glow = new THREE.Mesh(new THREE.PlaneGeometry(11, 11), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(glowc), transparent: true, depthWrite: false }));
+  function glowTex(stops) {
+    const c = document.createElement("canvas"); c.width = c.height = 256;
+    const x = c.getContext("2d"), gr = x.createRadialGradient(128, 128, 0, 128, 128, 128);
+    stops.forEach(([o, col]) => gr.addColorStop(o, col)); x.fillStyle = gr; x.fillRect(0, 0, 256, 256);
+    return new THREE.CanvasTexture(c);
+  }
+  const glowBlue = glowTex([[0, "rgba(26,47,251,.55)"], [0.5, "rgba(136,50,247,.22)"], [1, "rgba(136,50,247,0)"]]);
+  const glowGreen = glowTex([[0, "rgba(120,255,140,.5)"], [0.5, "rgba(193,255,0,.2)"], [1, "rgba(193,255,0,0)"]]);
+  const glow = new THREE.Mesh(new THREE.PlaneGeometry(11, 11), new THREE.MeshBasicMaterial({ map: glowBlue, transparent: true, depthWrite: false }));
   glow.position.z = -2; budGroup.add(glow);
   const texReady = Promise.all([budTex("img/ear-left.webp"), budTex("img/ear-right.webp")]).then(([tl, tr]) => {
     [[tl, 0], [tr, 1]].forEach(([tex, k]) => {
@@ -278,15 +319,18 @@ function initGL(THREE) {
   let W = 1, H = 1, wide = true;
   function layout() {
     wide = camera.aspect > 1.1;
-    budGroup.position.set(wide ? 5.0 : 0, wide ? 0.55 : 3.95, 0);
+    budGroup.position.set(wide ? 5.0 : 0, wide ? 0.55 : 3.7, 0);
     budGroup.scale.setScalar(wide ? 1 : 0.5);
     glow.scale.setScalar(wide ? 1 : 0.8);
+    target.set(budGroup.position.x, budGroup.position.y, 0);
+    zone = wide ? 3.1 : 1.7;
+    shield.scale.setScalar(zone);
     buds.forEach(({ g, k }) => g.position.set((k ? 1 : -1) * 1.5, 0, k ? -0.7 : 0.3));
   }
   function resize() {
-    W = hero.clientWidth; H = Math.min(hero.clientHeight, innerHeight * 1.2);
-    renderer.setSize(W, hero.clientHeight, false);
-    camera.aspect = W / hero.clientHeight; camera.updateProjectionMatrix();
+    W = canvas.clientWidth; H = canvas.clientHeight;   // the canvas is 100vh tall: size the view from it, never from the hero
+    renderer.setSize(W, H, false);
+    camera.aspect = W / H; camera.updateProjectionMatrix();
     layout();
   }
   addEventListener("resize", resize); resize();
@@ -307,9 +351,9 @@ function initGL(THREE) {
     pointerWorld(e); hint();
     if (e.target.closest("a,button,nav,.menu,.lightbox,summary") || !mouse.active || scrollY > innerHeight * 0.9) return;
     mouse.down = true;
-    for (const p of P) {            // burst away from the click
+    for (const p of P) {            // shove the capsules near the click
       const dx = p.x - mouse.wx, dy = p.y - mouse.wy, d = Math.hypot(dx, dy) + 0.4;
-      const f = Math.max(0, 1 - d / 9) * 3.2;
+      const f = Math.max(0, 1 - d / 7) * 5;
       p.vx += (dx / d) * f; p.vy += (dy / d) * f; p.wx += rnd(-3, 3); p.wy += rnd(-3, 3);
     }
   });
@@ -318,30 +362,58 @@ function initGL(THREE) {
   function hint() { if (!hinted) { hinted = true; const h = $("#hint"); if (h) h.style.opacity = 0; } }
 
   const dummy = new THREE.Object3D();
+  P.forEach((p) => spawn(p, true));
   let t0 = performance.now(), running = false;
   function frame(now) {
     if (!running) return;
     const dt = Math.min(0.04, (now - t0) / 1000); t0 = now;
     const time = now / 1000;
+    const att = mode.a < 0 ? 0.5 + 0.45 * Math.sin(time / 1.5) : mode.a;
+    const farLimit = wideNow() ? 15 : 12;
     for (let i = 0; i < N; i++) {
       const p = P[i];
-      // spring to home + slow drift
-      const tx = p.hx + Math.sin(time * 0.35 + p.ph) * 0.9, ty = p.hy + Math.cos(time * 0.3 + p.ph * 1.3) * 0.7, tz = p.hz + Math.sin(time * 0.25 + p.ph) * 0.6;
-      p.vx += (tx - p.x) * 0.9 * dt; p.vy += (ty - p.y) * 0.9 * dt; p.vz += (tz - p.z) * 0.9 * dt;
-      // pointer repulsion
-      if (mouse.active) {
-        const dx = p.x - mouse.wx, dy = p.y - mouse.wy, d2 = dx * dx + dy * dy;
-        if (d2 < 11) { const d = Math.sqrt(d2) + 0.05, f = (1 - d / 3.4) * (mouse.down ? -1.6 : 2.6); p.vx += (dx / d) * f * dt * 14; p.vy += (dy / d) * f * dt * 14; p.wz += f * dt * 6; }
+      const dx = p.x - target.x, dy = p.y - target.y, d = Math.hypot(dx, dy);
+      if (p.state === 0) {
+        if (!p.rolled && d < zone) {                  // enters the zone: the mode decides its fate, once
+          p.rolled = true;
+          if (Math.random() < att) { p.state = 1; p.t = 0; pulse(p.x, p.y, p.z); }
+        }
+        if (mouse.active) {                            // gentle push from the pointer
+          const mx = p.x - mouse.wx, my = p.y - mouse.wy, d2 = mx * mx + my * my;
+          if (d2 < 6) { const dd = Math.sqrt(d2) + 0.05, f = (1 - dd / 2.45) * 9; p.vx += (mx / dd) * f * dt; p.vy += (my / dd) * f * dt; }
+        }
+        p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
+        p.rx += p.wx * dt; p.ry += p.wy * dt; p.rz += p.wz * dt;
+        const inside = d < zone * 1.05 && mode.tint ? 1 : 0;
+        p.tint = lerp(p.tint, inside, 0.12);
+        if (p.rolled && d > farLimit && (dx * p.vx + dy * p.vy) > 0) spawn(p, false);
+        else if (d > farLimit * 1.6) spawn(p, false);
+      } else {                                         // cancelled: shrinks away
+        p.t += dt / 0.4;
+        p.vx *= Math.pow(0.05, dt); p.vy *= Math.pow(0.05, dt);
+        p.x += p.vx * dt; p.y += p.vy * dt;
+        p.rx += p.wx * dt * 6; p.ry += p.wy * dt * 6;
+        if (p.t >= 1) spawn(p, false);
       }
-      const damp = Math.pow(0.12, dt);
-      p.vx *= damp; p.vy *= damp; p.vz *= damp;
-      p.x += p.vx * dt * 3.6; p.y += p.vy * dt * 3.6; p.z += p.vz * dt * 3.6;
-      p.wx *= Math.pow(0.35, dt); p.wy *= Math.pow(0.35, dt); p.wz *= Math.pow(0.35, dt);
-      p.rx += (p.wx * 0.4 + 0.15) * dt; p.ry += (p.wy * 0.4 + 0.2) * dt; p.rz += (p.wz * 0.4 + 0.1) * dt;
-      dummy.position.set(p.x, p.y, p.z); dummy.rotation.set(p.rx, p.ry, p.rz); dummy.scale.setScalar(p.s);
+      const sc = p.state === 1 ? p.s * Math.max(0, 1 - p.t * p.t) : p.s;
+      dummy.position.set(p.x, p.y, p.z); dummy.rotation.set(p.rx, p.ry, p.rz); dummy.scale.setScalar(sc);
       dummy.updateMatrix(); mesh.setMatrixAt(i, dummy.matrix);
+      tmpCol.copy(p.c).lerp(greenTint, p.tint); mesh.setColorAt(i, tmpCol);
     }
-    mesh.instanceMatrix.needsUpdate = true;
+    mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor.needsUpdate = true;
+    for (const q of pulses) {
+      if (!q.m.visible) continue;
+      q.age += dt / 0.55;
+      if (q.age >= 1) { q.m.visible = false; continue; }
+      q.m.scale.setScalar(0.25 + q.age * 1.5); q.m.material.opacity = (1 - q.age) * 0.9;
+    }
+    // shield + glow follow the mode
+    const greenMode = mode.tint === 1, offMode = mode === MODES.off;
+    shield.material.color.set(greenMode ? 0x7dff9a : 0x1a2ffb);
+    shield.material.opacity = offMode ? 0.05 : greenMode ? 0.28 : 0.14 + att * 0.3 + Math.sin(time * 2.2) * 0.04;
+    shield.position.set(target.x, target.y, 0);
+    glow.material.map = greenMode ? glowGreen : glowBlue;
+    glow.material.opacity = offMode ? 0.35 : 1;
     // the earbuds tilt toward the pointer and float
     budGroup.rotation.y = lerp(budGroup.rotation.y, mouse.x * 0.35, 0.05);
     budGroup.rotation.x = lerp(budGroup.rotation.x, -mouse.y * 0.18, 0.05);
