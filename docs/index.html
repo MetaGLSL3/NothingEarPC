@@ -43,9 +43,10 @@
     <li><a href="#screens"><span class="mono">03</span>The app</a></li>
     <li><a href="#how"><span class="mono">04</span>Get started</a></li>
     <li><a href="#platforms"><span class="mono">05</span>Platforms</a></li>
-    <li><a href="#privacy"><span class="mono">06</span>Privacy</a></li>
-    <li><a href="#download"><span class="mono">07</span>Download</a></li>
-    <li><a href="#faq"><span class="mono">08</span>FAQ</a></li>
+    <li><a href="#devices"><span class="mono">06</span>Devices</a></li>
+    <li><a href="#privacy"><span class="mono">07</span>Privacy</a></li>
+    <li><a href="#download"><span class="mono">08</span>Download</a></li>
+    <li><a href="#faq"><span class="mono">09</span>FAQ</a></li>
   </ul>
   <p class="mono menu-foot">Unofficial · Free · No telemetry</p>
 </nav>
@@ -95,7 +96,7 @@
   <!-- NUMBERS -->
   <section class="numbers" aria-label="At a glance">
     <div class="num-item"><b data-count="6">0</b><span class="mono">noise modes</span></div>
-    <div class="num-item"><b data-count="11">0</b><span class="mono">screens</span></div>
+    <div class="num-item"><b data-count="12">0</b><span class="mono">screens</span></div>
     <div class="num-item"><b data-count="3">0</b><span class="mono">platforms</span></div>
     <div class="num-item"><b data-count="0">0</b><span class="mono">bytes of telemetry</span></div>
   </section>
@@ -104,7 +105,7 @@
   <section class="features" id="features" data-theme="blue">
     <div class="sec-head">
       <p class="mono kicker">What it does</p>
-      <h2 class="split">Eight things you will use every day.</h2>
+      <h2 class="split">Nine things you will use every day.</h2>
     </div>
     <ul class="flist">
       <li data-cursor="view"><span class="mono n">01</span><h3>Noise control</h3><p>Noise cancellation (high, medium, low, adaptive), transparency or off, in one click or with a global shortcut.</p></li>
@@ -114,7 +115,8 @@
       <li data-cursor="view"><span class="mono n">05</span><h3>Volume</h3><p>Set and mute the volume of your earbuds' audio output from the same window.</p></li>
       <li data-cursor="view"><span class="mono n">06</span><h3>Automation</h3><p>Switch noise mode, latency or equalizer when a program comes to the front, then go back. Only the program name is read, never the window title.</p></li>
       <li data-cursor="view"><span class="mono n">07</span><h3>Tray, shortcuts, CLI &amp; API</h3><p>Quick window from the notification area, global shortcuts on Windows, a command line and a local API for Stream Deck or AutoHotkey.</p></li>
-      <li data-cursor="view"><span class="mono n">08</span><h3>French &amp; English</h3><p>The interface follows your system language and can be switched in the settings.</p></li>
+      <li data-cursor="view"><span class="mono n">08</span><h3>Plug-ins for other Nothing models</h3><p>Built-in plug-ins recognise other Nothing earbuds and headphones by their Bluetooth name and switch on by themselves. Unverified ones only read the battery and the firmware.</p></li>
+      <li data-cursor="view"><span class="mono n">09</span><h3>French &amp; English</h3><p>The interface follows your system language and can be switched in the settings.</p></li>
     </ul>
   </section>
 
@@ -163,6 +165,32 @@
         <span class="badge mono">Experimental</span>
         <h3>macOS</h3>
         <p>Apple Silicon and Intel. Built and tested on real Macs by continuous integration. Not tried with real earbuds yet.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- DEVICES -->
+  <section class="platforms" id="devices">
+    <div class="sec-head">
+      <p class="mono kicker">Devices</p>
+      <h2 class="split">One verified model. Plug-ins for the rest.</h2>
+      <p class="sec-sub">Plug-ins are built into the software. When a device is recognised by its Bluetooth name, its plug-in switches on by itself: there is nothing to install or load.</p>
+    </div>
+    <div class="plat-grid">
+      <article class="plat plat-win" data-cursor="view">
+        <span class="badge badge-ok mono">Verified</span>
+        <h3>Nothing Ear (2)</h3>
+        <p>Tried on a real device: noise control, equalizer, gestures, battery, in-ear detection, low latency, fit test. Every write is read back.</p>
+      </article>
+      <article class="plat plat-lin" data-cursor="view">
+        <span class="badge mono">Unverified plug-ins</span>
+        <h3>Ear (1) · Ear (stick) · Ear (a) · Ear (open) · Headphone (1)</h3>
+        <p>Recognised by name, never tried on a real device. They only try to read the battery and the firmware, and never write. No public source gives these models' commands.</p>
+      </article>
+      <article class="plat plat-mac" data-cursor="view">
+        <span class="badge mono">Anything else</span>
+        <h3>Generic read-only</h3>
+        <p>A device no plug-in recognises, or whose name is ambiguous, gets the generic profile: battery and firmware only, no writes.</p>
       </article>
     </div>
   </section>
@@ -218,7 +246,8 @@
     </div>
     <div class="faq-list">
       <details><summary>Is this an official Nothing app?</summary><p>No. Nothing Ear PC is an independent project, not affiliated with, endorsed or sponsored by Nothing Technology Limited. “Nothing” and “Nothing Ear (2)” are trademarks of Nothing Technology Limited (<a href="https://nothing.tech">nothing.tech</a>).</p></details>
-      <details><summary>Which earbuds work?</summary><p>Only the Nothing Ear (2), the one model tried on real hardware. With any other device the software only reads the battery and firmware and never writes anything.</p></details>
+      <details><summary>Which earbuds work?</summary><p>The Nothing Ear (2) is the only verified model: it is the one tried on real hardware. For Ear (1), Ear (stick), Ear (a), Ear (open) and Headphone (1) the software has unverified plug-ins that only try to read the battery and the firmware. Any other device is read-only.</p></details>
+      <details><summary>What are the plug-ins?</summary><p>Small data files built into the software, one per Nothing model. The software picks one by recognising the device's Bluetooth name; you never install or load anything. Unverified plug-ins never write, unless you switch on the experimental mode for a device, which only allows the writes a plug-in declares (the shipped ones declare none).</p></details>
       <details><summary>Could it mess up my earbuds' settings?</summary><p>The protocol is not documented by the manufacturer; it was worked out from observation, and only commands seen working on a real Ear (2) are used. Every write is read back, and anything can be restored from the Nothing X phone app. Use is at your own risk.</p></details>
       <details><summary>Does it replace the Nothing X app?</summary><p>For the essential settings, yes: noise control, equalizer, gestures, in-ear detection, low latency, fit test and battery. Firmware updates and other advanced features stay in Nothing X.</p></details>
       <details><summary>Why can't I connect?</summary><p>Take the earbuds out of the case, check that they are connected in your system's Bluetooth settings, and close Nothing X or any other app that controls them. The software retries by itself.</p></details>
@@ -243,7 +272,7 @@
       <a href="https://nothing.tech">nothing.tech</a></div>
   </div>
   <p class="footer-word" aria-hidden="true">Nothing Ear PC</p>
-  <p class="legal">Nothing Ear PC is an independent, unofficial project. It is not affiliated with, endorsed or sponsored by Nothing Technology Limited. “Nothing” and “Nothing Ear (2)”, the Nothing logo and product images are trademarks or property of Nothing Technology Limited. Use at your own risk, without warranty.</p>
+  <p class="legal">Nothing Ear PC is an independent, unofficial project. It is not affiliated with, endorsed or sponsored by Nothing Technology Limited. “Nothing”, “Nothing Ear (2)” and the other Nothing model names, the Nothing logo and product images are trademarks or property of Nothing Technology Limited. Use at your own risk, without warranty.</p>
   <p class="legal">Copyright © 2026 Patrick JAILLET. Free software under a proprietary license. Site typography: Inter Tight and IBM Plex Mono (SIL Open Font License); 3D: three.js (MIT).</p>
 </footer>
 

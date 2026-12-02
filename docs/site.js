@@ -20,6 +20,7 @@ const SCREENS = [
   ["advanced", "Advanced", "shortcuts • local api • battery alert", "Low-battery threshold, global shortcuts and the local API."],
   ["info", "Info", "model • firmware • features", "Model, firmware, connection details and supported features."],
   ["console", "Console", "raw frames • diagnostics • export", "Raw frames for diagnostics, with export."],
+  ["plugins", "Plug-ins", "built-in • recognised by name • unverified", "Built-in plug-ins, the one active for the connected device, its sources and the per-device experimental mode."],
   ["about", "About", "version • license • credits", "Version, license, credits and technical information to copy."],
 ];
 

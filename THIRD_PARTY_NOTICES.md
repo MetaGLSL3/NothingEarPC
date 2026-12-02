@@ -41,3 +41,14 @@ The presentation website (`docs/index.html`) is self-contained and makes no requ
 
 - **three.js** r160, MIT license, Copyright © 2010-2023 three.js authors (`docs/vendor/three.LICENSE.txt`).
 - **Inter Tight** and **IBM Plex Mono** fonts, SIL Open Font License 1.1 (`docs/fonts/OFL-*.txt`).
+
+## Built-in plug-ins for the other Nothing models
+
+Besides the Ear (2), the software ships **unverified** plug-ins (Ear (1), Ear (stick), Ear (a), Ear (open), Headphone (1)), described by JSON manifests that cite their sources. No code or text was copied; only facts are used:
+
+- **Nothing's product pages** (https://us.nothing.tech/products/ear-1, ear-stick, ear-a, ear-open, headphone-1): commercial model names and a few advertised characteristics. These pages say nothing about the protocol or the Bluetooth name.
+- **A public discussion** (https://github.com/omacom/omarchy-plugin-marketplace/issues/6611): an unverified community claim that other Ear models share the Ear (2) protocol. It is the only reason the Ear (2) battery and firmware read codes are tried, read-only, on these models.
+- **Bharadwaj Raju's article** (see above): frame format and CRC, described for the Ear (2).
+
+The research found **no public, permissively licensed source giving the commands** of the other models (the sources read contain no command code, no Bluetooth name and no mode values; Gadgetbridge's documentation, under AGPLv3, was not used). These plug-ins therefore declare no write: they recognise the device and only try to read the battery and the firmware.
+

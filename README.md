@@ -39,13 +39,14 @@ Check the SHA-256 hash against `SHA256SUMS.txt` (`SHA256SUMS-linux.txt` for Linu
 - **Gestures**: action of each gesture, earbud by earbud.
 - **Battery** left / right / case, Windows **volume**, **in-ear detection**, **low latency**, fit test.
 - **Automation**: profiles applied according to the foreground program (only the program name is read).
+- **Plug-ins** screen: built-in plug-ins for the other Nothing models, activated automatically when the device is recognised (nothing to install), with their status (verified / unverified) and sources.
 - Permanent **status bar** (connection, battery, noise mode), detailed **Info** screen, **About** screen (F1).
 - Notification-area icon, quick window, global keyboard shortcuts, command line and local API (Stream Deck, AutoHotkey).
 - Interface in French and English.
 
 ## Good to know
 
-- **Windows 11** is the validated platform (Linux and macOS are experimental), and **Nothing Ear (2) only**: it is the only model tried on real hardware. Any other device is not supported: the software only reads its battery and firmware.
+- **Windows 11** is the validated platform (Linux and macOS are experimental). **Nothing Ear (2)** is the only **verified** model: it is the only one tried on real hardware. The other Nothing models (Ear (1), Ear (stick), Ear (a), Ear (open), Headphone (1)) have **built-in, unverified plug-ins**: the software recognises the device by its Bluetooth name and activates the plug-in by itself, but no public source gives their commands and none has been tried, so they only try to read the battery and the firmware and **never write**. A device no plug-in recognises stays in generic read-only mode.
 - The protocol is **not documented by the manufacturer** (inferred from observation): using the software may change your earbuds' settings, at your own risk. Close Nothing X before starting the software.
 - **No telemetry, nothing is sent over the Internet.** Settings and log stay on your PC.
 

@@ -280,3 +280,5 @@ details a{text-decoration:underline;text-underline-offset:3px}
   .intro-text .w{opacity:1}
   .marquee-track{transform:none}
 }
+
+#devices .plat-lin h3{font-size:clamp(24px,2.8vw,48px);line-height:1.05}

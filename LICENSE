@@ -38,6 +38,9 @@ is off by default and only listens on your own computer.
 The Software talks to the earbuds using a protocol not documented by the manufacturer, inferred from observation. It is
 validated only on a Nothing Ear (2) and may not work with another device or firmware version. Using it may change your
 earbuds' settings. You use it at your sole responsibility.
+For the other Nothing models, the Software ships "unverified" plug-ins: they have never been tried on a real device,
+only read the battery and the firmware unless you expressly enable a device's experimental mode, and are provided
+for trial purposes, without any warranty.
 
 6. NO WARRANTY
 To the fullest extent permitted by law, the Software is provided "AS IS" and "AS AVAILABLE", without warranty of any

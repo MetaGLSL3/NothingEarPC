@@ -25,7 +25,9 @@ In **Settings** you can enable "Automatic connection": the software reconnects t
 
 ## Which earbuds?
 
-The software only supports the **Nothing Ear (2)**, the only model tried on real hardware. With any other device the Home screen shows a banner and the software only reads the battery and firmware, writing nothing.
+The **Nothing Ear (2)** is the only **verified** model: tried on real hardware, it has every feature.
+
+For the other Nothing models (Ear (1), Ear (stick), Ear (a), Ear (open), Headphone (1)) the software ships **unverified plug-ins**: it recognises the device by its Bluetooth name and activates its plug-in by itself, with nothing to install. These plug-ins have **never been tried on a real device** and only **read the battery and the firmware** (no writes); the Home screen shows an "unverified device" banner. A device that no plug-in recognises stays in generic read-only mode.
 
 ## The screens
 
@@ -39,11 +41,12 @@ The software only supports the **Nothing Ear (2)**, the only model tried on real
 - **Advanced**: low-battery threshold, global shortcuts (noise, volume, mute), local API.
 - **Info**: photo, model, connection and support state, firmware, Bluetooth address, channel, version, supported features. "Copy the information" prepares a summary for a problem report.
 - **Console**: raw frames, hexadecimal sending, export (diagnostics).
+- **Plug-ins** (Ctrl+Shift+P): the built-in plug-ins and their status (verified / unverified), the sources of each, the plug-in active for the connected device and why it was chosen, the per-device **experimental mode** (off by default) and the option to force another plug-in. No plug-in is loaded by hand.
 - **About** (F1): version, copyright (© 2026 Patrick JAILLET), license, Nothing notice and link to [nothing.tech](https://nothing.tech), credits, technical information to copy for a problem report.
 
 The **status bar** at the bottom of the window always shows the connection, the model, the battery, the active noise mode and the version.
 
-Shortcuts: Ctrl+1 to Ctrl+9 then Ctrl+0 open the screens (F1: About), **Ctrl+Alt+E** opens the quick window (configurable). The notification-area icon gives a quick menu; closing the window minimizes it there, "Quit" closes the software.
+Shortcuts: Ctrl+1 to Ctrl+9 then Ctrl+0 open the screens (Ctrl+Shift+P: Plug-ins, F1: About), **Ctrl+Alt+E** opens the quick window (configurable). The notification-area icon gives a quick menu; closing the window minimizes it there, "Quit" closes the software.
 
 ## Command line and API
 
@@ -66,7 +69,9 @@ Shortcuts: Ctrl+1 to Ctrl+9 then Ctrl+0 open the screens (F1: About), **Ctrl+Alt
 
 **In-ear detection is slow.** That is the earbuds' behavior: the position is reported about 8 seconds after insertion.
 
-**My model is not an Ear (2).** It is not supported: the software only reads the battery and firmware and never writes. "Safe mode" (Settings) only allows already-confirmed writes on an Ear (2); "Read-only" only reads.
+**My model is not an Ear (2).** Its plug-in is built in but unverified (or, if it is not recognised, the generic profile applies): the software only reads the battery and firmware and never writes. The "experimental mode" of the Plug-ins screen only allows the writes a plug-in declares, and the shipped plug-ins declare none. "Safe mode" (Settings) only allows already-confirmed writes on an Ear (2); "Read-only" only reads.
+
+**I have one of these other models: how do I report a test?** Open an issue on [GitHub](https://github.com/MetaGLSL3/NothingEarPC/issues) with: the model, the exact Bluetooth name your system shows, the firmware version, the output of `nothing-ear plugins` and the result of `nothing-ear battery` and `nothing-ear firmware`. A plug-in only goes from "unverified" to "verified" on such a report from a user who owns the device.
 
 **A command messed up a setting.** Everything can be restored with Nothing X, or from the matching screen of this software.
 
