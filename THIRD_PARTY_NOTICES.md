@@ -37,7 +37,7 @@ that lists them. No font is bundled.
 
 ## Website (GitHub Pages)
 
-The presentation website (`docs/index.html`) is self-contained and makes no request to third-party servers (apart from the public GitHub API call that lists the release files). It ships:
+The presentation website (`docs/index.html`) is self-contained and makes no request to third-party servers (apart from the public GitHub API call that lists the release files). The home scene shows the earbud photos (Nothing visuals, see above). It ships:
 
 - **three.js** r160, MIT license, Copyright © 2010-2023 three.js authors (`docs/vendor/three.LICENSE.txt`).
 - **Inter Tight** and **IBM Plex Mono** fonts, SIL Open Font License 1.1 (`docs/fonts/OFL-*.txt`).

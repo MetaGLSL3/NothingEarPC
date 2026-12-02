@@ -253,28 +253,41 @@ function initGL(THREE) {
   }
   mesh.instanceColor.needsUpdate = true;
 
-  // the hero piece: a stylised earbud
-  const bud = new THREE.Group();
-  const white = new THREE.MeshPhysicalMaterial({ color: 0xf6f7ff, roughness: 0.14, clearcoat: 1, clearcoatRoughness: 0.08, envMapIntensity: 1.3 });
-  const head = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), white); head.scale.set(1.0, 0.92, 0.86);
-  const stem = new THREE.Mesh(new THREE.CapsuleGeometry(0.27, 1.9, 10, 24), white); stem.position.set(0.28, -1.5, 0); stem.rotation.z = 0.1;
-  const led = new THREE.Mesh(new THREE.SphereGeometry(0.1, 20, 16), new THREE.MeshStandardMaterial({ color: 0xff4c41, emissive: 0xff4c41, emissiveIntensity: 2.4 }));
-  led.position.set(0.05, 0.1, 0.82);
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(1.06, 0.045, 12, 64), new THREE.MeshStandardMaterial({ color: 0xc1ff00, emissive: 0xc1ff00, emissiveIntensity: 0.7, roughness: 0.4 }));
-  ring.rotation.y = Math.PI / 2; ring.position.set(0, 0, 0.0);
-  bud.add(head, stem, led, ring);
-  bud.scale.setScalar(1.35);
-  scene.add(bud);
+  // the hero piece: the real earbuds (transparent photos on two planes, tilting toward the pointer)
+  const loader = new THREE.TextureLoader();
+  const budTex = (url) => new Promise((res) => loader.load(url, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; res(t); }, undefined, () => res(null)));
+  const buds = [];  // { g: group, base: {x,y,z,rz}, phase }
+  const budGroup = new THREE.Group(); scene.add(budGroup);
+  const glowc = document.createElement("canvas"); glowc.width = glowc.height = 256;
+  { const c = glowc.getContext("2d"), gr = c.createRadialGradient(128, 128, 0, 128, 128, 128);
+    gr.addColorStop(0, "rgba(26,47,251,.55)"); gr.addColorStop(0.5, "rgba(136,50,247,.22)"); gr.addColorStop(1, "rgba(136,50,247,0)");
+    c.fillStyle = gr; c.fillRect(0, 0, 256, 256); }
+  const glow = new THREE.Mesh(new THREE.PlaneGeometry(11, 11), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(glowc), transparent: true, depthWrite: false }));
+  glow.position.z = -2; budGroup.add(glow);
+  const texReady = Promise.all([budTex("img/ear-left.webp"), budTex("img/ear-right.webp")]).then(([tl, tr]) => {
+    [[tl, 0], [tr, 1]].forEach(([tex, k]) => {
+      if (!tex) return;
+      const h = 4.2, w = h * (tex.image.width / tex.image.height);
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.3, toneMapped: false }));
+      const g = new THREE.Group(); g.add(m); budGroup.add(g); buds.push({ g, k, phase: k * 1.9 });
+    });
+    layout();
+  });
 
   // sizing
-  let W = 1, H = 1;
+  let W = 1, H = 1, wide = true;
+  function layout() {
+    wide = camera.aspect > 1.1;
+    budGroup.position.set(wide ? 5.0 : 0, wide ? 0.55 : 3.95, 0);
+    budGroup.scale.setScalar(wide ? 1 : 0.5);
+    glow.scale.setScalar(wide ? 1 : 0.8);
+    buds.forEach(({ g, k }) => g.position.set((k ? 1 : -1) * 1.5, 0, k ? -0.7 : 0.3));
+  }
   function resize() {
     W = hero.clientWidth; H = Math.min(hero.clientHeight, innerHeight * 1.2);
     renderer.setSize(W, hero.clientHeight, false);
     camera.aspect = W / hero.clientHeight; camera.updateProjectionMatrix();
-    const wide = camera.aspect > 1.1;
-    bud.position.set(wide ? 5.2 : 0, wide ? 0.6 : 3.4, 1);
-    bud.scale.setScalar(wide ? 1.35 : 1.0);
+    layout();
   }
   addEventListener("resize", resize); resize();
 
@@ -329,23 +342,27 @@ function initGL(THREE) {
       dummy.updateMatrix(); mesh.setMatrixAt(i, dummy.matrix);
     }
     mesh.instanceMatrix.needsUpdate = true;
-    // earbud follows the pointer a little
-    bud.rotation.y = lerp(bud.rotation.y, mouse.x * 0.7 + Math.sin(time * 0.6) * 0.25, 0.06);
-    bud.rotation.x = lerp(bud.rotation.x, -mouse.y * 0.35, 0.06);
-    bud.rotation.z = Math.sin(time * 0.5) * 0.06 + 0.12;
-    bud.position.y += (Math.sin(time * 0.9) * 0.25 - (bud.position.y - (camera.aspect > 1.1 ? 0.6 : 3.4))) * 0.02;
+    // the earbuds tilt toward the pointer and float
+    budGroup.rotation.y = lerp(budGroup.rotation.y, mouse.x * 0.35, 0.05);
+    budGroup.rotation.x = lerp(budGroup.rotation.x, -mouse.y * 0.18, 0.05);
+    for (const b of buds) {
+      b.g.position.y = Math.sin(time * 0.9 + b.phase) * 0.16;
+      b.g.rotation.z = (b.k ? -0.06 : 0.06) + Math.sin(time * 0.6 + b.phase) * 0.035;
+      b.g.rotation.y = Math.sin(time * 0.5 + b.phase) * 0.12;
+    }
     // the scroll pulls the camera back a bit while the hero leaves
     camera.position.z = 18 + clamp(scrollY / innerHeight, 0, 1) * 5;
     renderer.render(scene, camera);
     requestAnimationFrame(frame);
   }
   function start() { if (!running && !reduce) { running = true; t0 = performance.now(); requestAnimationFrame(frame); } }
-  if (reduce) { running = true; frame(performance.now()); running = false; }
+  if (reduce) { texReady.then(() => { running = true; frame(performance.now()); running = false; }); }
   else {
     new IntersectionObserver((es) => { if (es[0].isIntersecting) start(); else running = false; }).observe(hero);
     document.addEventListener("visibilitychange", () => { if (document.hidden) running = false; else start(); });
     start();
   }
+  return texReady;
 }
 
 /* ---------------------------------------------------------------- loader */
