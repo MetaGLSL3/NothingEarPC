@@ -34,3 +34,10 @@ shiboken6, **LGPL v3** license: the Qt libraries are separate DLLs in `_internal
 `licenses\LGPL-3.0.txt`), pycaw and comtypes (MIT), and the PyInstaller bootloader (GPL-2.0 with an exception that allows
 distributing built programs). The license texts are in the `licenses` folder of the deliverables, with a `README.txt`
 that lists them. No font is bundled.
+
+## Website (GitHub Pages)
+
+The presentation website (`docs/index.html`) is self-contained and makes no request to third-party servers (apart from the public GitHub API call that lists the release files). It ships:
+
+- **three.js** r160, MIT license, Copyright © 2010-2023 three.js authors (`docs/vendor/three.LICENSE.txt`).
+- **Inter Tight** and **IBM Plex Mono** fonts, SIL Open Font License 1.1 (`docs/fonts/OFL-*.txt`).
