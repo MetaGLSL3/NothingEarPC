@@ -5,7 +5,7 @@
 > **Independent, unofficial project**: it is not affiliated with, endorsed or sponsored by Nothing.
 > "Nothing" and "Nothing Ear (2)" are trademarks of Nothing Technology Limited ([nothing.tech](https://nothing.tech)).
 
-**Website: https://metaglsl3.github.io/NothingEarPC/**
+**Website: https://metaglsl3.github.io/Arpe/windows-utilities/nothingearpc.html**
 
 ![Home](docs/img/home.png)
 
